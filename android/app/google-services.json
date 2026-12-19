@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "788521631279",
+    "project_id": "dailycal-ai-2013e",
+    "storage_bucket": "dailycal-ai-2013e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788521631279:android:4a0d2babb8c5b9ac7d90da",
+        "android_client_info": {
+          "package_name": "com.example.daily_calorie_ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxov7YnlQMKXaBmlKQHZ_gmhN6LrXs6pc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
