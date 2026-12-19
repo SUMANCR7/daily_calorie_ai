@@ -1,3 +1,4 @@
+import 'package:daily_calorie_ai/features/home/presentation/main_navigation_screen.dart';
 import 'package:daily_calorie_ai/main.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,7 +18,7 @@ class DailyCalApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Color(0xFF16A36A),),
         scaffoldBackgroundColor: Color(0xFFF7F9F7),
       ),
-      home: HomeScreen(),
+      home: MainNavigationScreen(),
     );
   }
 }
