@@ -1,7 +1,5 @@
-
-
-import 'package:daily_calorie_ai/features/auth/domain/entities/auth_user.dart';
-import 'package:daily_calorie_ai/features/auth/domain/repositories/auth_repository.dart';
+import '../entities/auth_user.dart';
+import '../repositories/auth_repository.dart';
 
 class RegisterUser {
   final AuthRepository repository;
@@ -9,11 +7,14 @@ class RegisterUser {
   RegisterUser(this.repository);
 
   Future<AuthUser> call({
+    required String fullName,
     required String email,
     required String password,
-}){
+  }) {
     return repository.register(
-        email: email,
-        password: password);
+      fullName: fullName,
+      email: email,
+      password: password,
+    );
   }
 }

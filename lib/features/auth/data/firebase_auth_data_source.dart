@@ -23,6 +23,16 @@ Future<UserCredential> login({
       email: email,
       password: password);
 }
+
+// Send password reset email
+  Future<void> resetPassword({
+    required String email,
+  }) async {
+    await _firebaseAuth.sendPasswordResetEmail(
+      email: email,
+    );
+  }
+
 // Logout user
 Future<void> logout() async{
   await _firebaseAuth.signOut();

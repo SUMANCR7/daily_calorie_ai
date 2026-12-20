@@ -3,6 +3,7 @@ import 'package:daily_calorie_ai/features/auth/domain/entities/auth_user.dart';
 
 abstract class AuthRepository {
   Future<AuthUser> register({
+    required String fullName,
     required String email,
     required String password,
 });
@@ -12,6 +13,10 @@ abstract class AuthRepository {
 });
 
   Future<void> logout();
+
+  Future<void> resetPassword({
+    required String email,
+  });
 
   AuthUser ? get currentUser;
 

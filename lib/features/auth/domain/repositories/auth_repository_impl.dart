@@ -1,23 +1,54 @@
-import 'package:daily_calorie_ai/features/auth/data/firebase_auth_data_source.dart';
-import 'package:daily_calorie_ai/features/auth/domain/entities/auth_user.dart';
-import 'package:daily_calorie_ai/features/auth/domain/repositories/auth_repository.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../../data/firebase_auth_data_source.dart';
+import '../../data/firestore_user_data_source.dart';
+import '../../domain/entities/auth_user.dart';
+import '../../domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final FirebaseAuthDataSource dataSource;
+  final FirestoreUserDataSource firestoreDataSource;
 
-  AuthRepositoryImpl(this.dataSource);
+  AuthRepositoryImpl(
+      this.dataSource,
+      this.firestoreDataSource,
+      );
 
-  AuthUser _mapUser(user) {
-    return AuthUser(uid: user.uid, email: user.email ?? '');
+  AuthUser _mapUser(User user) {
+    return AuthUser(
+      uid: user.uid,
+      email: user.email ?? '',
+    );
   }
 
   @override
   Future<AuthUser> register({
+    required String fullName,
     required String email,
     required String password,
   }) async {
-    final result = await dataSource.register(email: email, password: password);
-    return _mapUser(result.user);
+    final result = await dataSource.register(
+      email: email,
+      password: password,
+    );
+
+    final user = result.user;
+
+    if (user == null) {
+      throw Exception('User registration failed.');
+    }
+try {
+  await firestoreDataSource.saveUserProfile(
+    uid: user.uid,
+    fullName: fullName,
+    email: email,
+  );
+  print('Firestore Profile Saved Successfully');
+}catch (error, stackTrace) {
+  print('Firestore Save Error: $error');
+  print('Firestore Stack Trace: $stackTrace');
+  rethrow;}
+    return _mapUser(user);
   }
 
   @override
@@ -25,14 +56,32 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    final result = await dataSource.login(email: email, password: password);
+    final result = await dataSource.login(
+      email: email,
+      password: password,
+    );
 
-    return _mapUser(result.user);
+    final user = result.user;
+
+    if (user == null) {
+      throw Exception('Login failed.');
+    }
+
+    return _mapUser(user);
   }
 
   @override
   Future<void> logout() async {
     await dataSource.logout();
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+  }) async {
+    await dataSource.resetPassword(
+      email: email,
+    );
   }
 
   @override
@@ -47,7 +96,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Stream<AuthUser?> get authStateChanges {
     return dataSource.authStateChanges.map(
-      (user) => user == null ? null : _mapUser(user),
+          (user) => user == null ? null : _mapUser(user),
     );
   }
 }

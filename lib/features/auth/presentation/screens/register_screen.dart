@@ -28,7 +28,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> handleRegister() async {
+    print('========== REGISTER DEBUG ==========');
+    print('Name: ${nameController.text.trim()}');
+    print('Email: ${emailController.text.trim()}');
+    print('=================================');
+
+
     await authController.register(
+      fullName: nameController.text.trim(),
       email: emailController.text.trim(),
       password: passwordController.text.trim(),
     );
