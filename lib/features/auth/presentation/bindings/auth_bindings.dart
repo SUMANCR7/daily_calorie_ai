@@ -12,6 +12,7 @@ import '../../../profile/data/datasources/cloudinary_data_source.dart';
 import '../../data/firestore_user_data_source.dart';
 import '../../domain/usecases/create_user_profile.dart';
 import '../../domain/usecases/get_user_profile.dart';
+import '../../domain/usecases/remove_profile_photo.dart';
 import '../../domain/usecases/reset_password.dart';
 import '../../domain/usecases/update_profile_photo.dart';
 
@@ -48,7 +49,8 @@ class AuthBinding extends Bindings {
     Get.lazyPut(() => GetUserProfile(Get.find<AuthRepository>()));
     Get.lazyPut(() => UpdateUserProfile(Get.find<AuthRepository>()));
     Get.lazyPut<UpdateProfilePhoto>(() => UpdateProfilePhoto(Get.find<AuthRepository>()),);
-
+    Get.lazyPut<RemoveProfilePhoto>(() => RemoveProfilePhoto(Get.find<AuthRepository>()),
+    );
 
     // Container
     Get.lazyPut(
@@ -63,6 +65,7 @@ class AuthBinding extends Bindings {
         updateUserProfileUseCase: Get.find<UpdateUserProfile>(),
       updateProfilePhotoUseCase: Get.find<UpdateProfilePhoto>(),
         cloudinaryDataSource: Get.find<CloudinaryDataSource>(),
+        removeProfilePhotoUseCase: Get.find<RemoveProfilePhoto>(),
       ),
     );
   }

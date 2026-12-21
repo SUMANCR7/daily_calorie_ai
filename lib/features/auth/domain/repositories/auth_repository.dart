@@ -39,6 +39,14 @@ abstract class AuthRepository {
     required String photoUrl,
 });
 
+  Future<void> removeProfilePhoto({
+    required String uid,
+});
+
+
+
+
+
   AuthUser ? get currentUser;
 
   Stream<AuthUser ?> get authStateChanges;

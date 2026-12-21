@@ -140,6 +140,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _handleRemoveProfilePhoto() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove Profile Photo'),
+        content: const Text(
+          'Are you sure you want to remove your profile photo?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await authController.removeProfilePhoto();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -212,27 +238,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 const SizedBox(width: 10),
 
-                OutlinedButton.icon(
-                  onPressed: authController.pickAndUploadProfilePhoto,
-                  icon: const Icon(Icons.camera_alt_outlined),
-                  label: const Text('Change Photo'),
-                ),
+
+                Obx(() {
+                  return OutlinedButton.icon(
+                    onPressed: authController.isLoading.value
+                        ? null
+                        : authController.pickAndUploadProfilePhoto,
+                    icon: authController.isLoading.value
+                        ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    )
+                        : const Icon(Icons.camera_alt_outlined),
+                    label: Text(
+                      authController.isLoading.value
+                          ? 'Uploading...'
+                          : 'Change Photo',
+                    ),
+                  );
+                }),
               ],
             ),
 
-            // OutlinedButton.icon(
-            //   onPressed: _handleEditProfile,
-            //   icon: const Icon(Icons.edit_outlined),
-            //   label: const Text('Edit Profile'),
-            // ),
-            //
-            // const SizedBox(height: 8),
-            //
-            // OutlinedButton.icon(
-            //   onPressed: authController.pickAndUploadProfilePhoto,
-            //   icon: const Icon(Icons.camera_alt_outlined),
-            //   label: const Text('Change Profile Photo'),
-            // ),
+            Obx(() {
+              final photoUrl =
+              authController.userProfile.value?['photoUrl'];
+
+              if (photoUrl == null || photoUrl.isEmpty) {
+                return const SizedBox.shrink();
+              }
+
+              return TextButton.icon(
+                onPressed: authController.isLoading.value
+                    ? null
+                    : _handleRemoveProfilePhoto,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.red,
+                ),
+                label: const Text(
+                  'Remove Photo',
+                  style: TextStyle(color: Colors.red),
+                ),
+              );
+            }),
+
             const SizedBox(height: 8),
 
             OutlinedButton.icon(

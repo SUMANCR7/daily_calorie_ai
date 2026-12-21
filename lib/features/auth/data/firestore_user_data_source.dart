@@ -65,6 +65,18 @@ Future<void> updateProfilePhoto({
     });
 }
 
+// Remove profile photo
+Future<void> removeProfilePhoto({
+    required String uid,
+})async{
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .update({
+      'photoUrl' : FieldValue.delete(),
+    });
+}
+
 }
 
 

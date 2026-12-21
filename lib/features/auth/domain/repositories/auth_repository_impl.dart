@@ -142,6 +142,13 @@ try {
         photoUral: photoUrl,);
   }
 
+  @override
+  Future<void> removeProfilePhoto({
+    required String uid,
+}){
+    return firestoreDataSource.removeProfilePhoto(uid: uid);
+  }
+
   }
 
 

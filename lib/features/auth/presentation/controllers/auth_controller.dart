@@ -13,6 +13,7 @@ import '../../domain/usecases/get_user_profile.dart';
 import '../../domain/usecases/register_user.dart';
 import '../../domain/usecases/login_user.dart';
 import '../../domain/usecases/logout_user.dart';
+import '../../domain/usecases/remove_profile_photo.dart';
 import '../../domain/usecases/reset_password.dart';
 
 class AuthController extends GetxController {
@@ -27,6 +28,8 @@ class AuthController extends GetxController {
   final UpdateProfilePhoto updateProfilePhotoUseCase;
 final CloudinaryDataSource cloudinaryDataSource;
 final ImagePicker _imagePicker = ImagePicker();
+  final RemoveProfilePhoto removeProfilePhotoUseCase;
+
 
   final Rxn<Map<String, dynamic>> userProfile =
   Rxn<Map<String, dynamic>>();
@@ -44,7 +47,7 @@ final ImagePicker _imagePicker = ImagePicker();
     required this.updateUserProfileUseCase,
     required this.updateProfilePhotoUseCase,
     required this.cloudinaryDataSource,
-
+    required this.removeProfilePhotoUseCase,
 
   });
 
@@ -245,6 +248,33 @@ Future<void> updateProfile({
     } catch (error) {
       errorMessage.value = error.toString();
       print('Profile Photo Upload Error: $error');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+
+  // Remove profile photo
+  Future<void> removeProfilePhoto() async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final user = repository.currentUser;
+
+      if (user == null) {
+        throw Exception('No logged-in user found.');
+      }
+
+      await removeProfilePhotoUseCase(
+        uid: user.uid,
+      );
+
+      await loadUserProfile();
+
+    } catch (error) {
+      errorMessage.value = error.toString();
+      print('Remove Profile Photo Error: $error');
     } finally {
       isLoading.value = false;
     }
