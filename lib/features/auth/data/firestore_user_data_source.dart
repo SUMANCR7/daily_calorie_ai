@@ -30,4 +30,44 @@ class FirestoreUserDataSource {
     });
   }
 
+  Future<Map<String, dynamic>?> getUserProfile({required String uid}) async {
+    final document = await _firestore.collection('users').doc(uid).get();
+
+    if (!document.exists) {
+      return null;
+    }
+
+    return document.data();
+  }
+
+  // Update user profile
+Future<void> updateUserProfile({
+    required String uid,
+   required String fullName,
+})async{
+    await _firestore.collection('users')
+        .doc(uid)
+        .update({
+      'fullName' : fullName,
+    });
 }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -112,4 +112,38 @@ try {
           (user) => user == null ? null : _mapUser(user),
     );
   }
-}
+
+  @override
+  Future<Map<String, dynamic>?> getUserProfile({
+    required String uid,
+  }) async {
+    return await firestoreDataSource.getUserProfile(
+      uid: uid,
+    );
+  }
+
+  @override
+  Future<void> updateUserProfile({
+    required String uid,
+    required String fullName,
+}){
+    return firestoreDataSource.updateUserProfile(
+        uid: uid,
+        fullName: fullName,);
+  }
+
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+

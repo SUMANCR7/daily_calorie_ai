@@ -1,8 +1,10 @@
+import 'package:daily_calorie_ai/features/auth/domain/usecases/update_user_profile.dart';
 import 'package:get/get.dart';
 
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/create_user_profile.dart';
+import '../../domain/usecases/get_user_profile.dart';
 import '../../domain/usecases/register_user.dart';
 import '../../domain/usecases/login_user.dart';
 import '../../domain/usecases/logout_user.dart';
@@ -15,6 +17,13 @@ class AuthController extends GetxController {
   final AuthRepository repository;
   final ResetPassword resetPasswordUseCase;
   final CreateUserProfile createUserProfile;
+  final GetUserProfile getUserProfileUseCase;
+  final UpdateUserProfile updateUserProfileUseCase;
+
+  final Rxn<Map<String, dynamic>> userProfile =
+  Rxn<Map<String, dynamic>>();
+
+  final RxBool isProfileLoading = false.obs;
 
   AuthController({
     required this.registerUser,
@@ -23,6 +32,8 @@ class AuthController extends GetxController {
     required this.repository,
     required this.resetPasswordUseCase,
     required this.createUserProfile,
+    required this.getUserProfileUseCase,
+    required this.updateUserProfileUseCase,
   });
 
   final RxBool isLoading = false.obs;
@@ -133,4 +144,72 @@ class AuthController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  Future<void> loadUserProfile() async {
+    try {
+      isProfileLoading.value = true;
+
+      final user = repository.currentUser;
+
+      if (user == null) {
+        throw Exception('No logged-in user found.');
+      }
+
+      final profile = await getUserProfileUseCase(
+        uid: user.uid,
+      );
+
+      userProfile.value = profile;
+    } catch (error) {
+      errorMessage.value = error.toString();
+      print('Load Profile Error: $error');
+    } finally {
+      isProfileLoading.value = false;
+    }
+  }
+
+  // Update Profile
+Future<void> updateProfile({
+    required String fullName,
+})async{
+    try{
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final user = repository.currentUser;
+
+      if(user == null){
+        throw Exception('No logged-in user found.');
+      }
+      await updateUserProfileUseCase(
+        uid: user.uid,
+        fullName: fullName,
+      );
+
+      await loadUserProfile();
+    }catch (error){
+      errorMessage.value = error.toString();
+      print('Update Profile Error: $error');
+    }finally{{
+      isLoading.value = false;
+    }}
 }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

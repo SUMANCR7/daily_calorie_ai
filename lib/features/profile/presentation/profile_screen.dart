@@ -1,9 +1,28 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late final AuthController authController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    authController = Get.find<AuthController>();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      authController.loadUserProfile();
+    });
+  }
 
   void _handleLogout(BuildContext context) {
     Get.dialog(
@@ -12,16 +31,13 @@ class ProfileScreen extends StatelessWidget {
         content: const Text('Are you sure you want to logout?'),
         actions: [
           TextButton(
-            onPressed: () {
-              Get.back();
-            },
+            onPressed: () => Get.back(),
             child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () async {
               Get.back();
-
-              await Get.find<AuthController>().logout();
+              await authController.logout();
             },
             child: const Text(
               'Logout',
@@ -32,8 +48,6 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
-
-  // handleProfileRecovery
 
   Future<void> _handleProfileRecovery() async {
     String fullName = '';
@@ -67,13 +81,13 @@ class ProfileScreen extends StatelessWidget {
 
     if (result == null || result.isEmpty) return;
 
-    final controller = Get.find<AuthController>();
-
-    await controller.recoverUserProfile(
+    await authController.recoverUserProfile(
       fullName: result,
     );
 
-    if (controller.errorMessage.value.isEmpty) {
+    if (authController.errorMessage.value.isEmpty) {
+      await authController.loadUserProfile();
+
       Get.snackbar(
         'Success',
         'User profile saved to Firestore!',
@@ -82,46 +96,121 @@ class ProfileScreen extends StatelessWidget {
     } else {
       Get.snackbar(
         'Error',
-        controller.errorMessage.value,
+        authController.errorMessage.value,
         snackPosition: SnackPosition.BOTTOM,
       );
     }
   }
 
+  Future<void> _handleEditProfile() async {
+    final currentName =
+        authController.userProfile.value?['fullName'] ?? '';
+
+    String fullName = currentName;
+
+    final result = await Get.dialog<String>(
+      AlertDialog(
+        title: const Text('Edit Profile'),
+        content: TextField(
+          controller: TextEditingController(text: currentName),
+          onChanged: (value) {
+            fullName = value;
+          },
+          decoration: const InputDecoration(
+            labelText: 'Full Name',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Get.back(result: fullName.trim());
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (result == null || result.isEmpty) return;
+
+    await authController.updateProfile(
+      fullName: result,
+    );
+
+    if (authController.errorMessage.value.isEmpty) {
+      Get.snackbar(
+        'Success',
+        'Profile updated successfully!',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } else {
+      Get.snackbar(
+        'Error',
+        authController.errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('My Profile', style: TextStyle(fontWeight: .bold)),
+        title: const Text(
+          'My Profile',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // User Profile
             CircleAvatar(
               radius: 45,
-              backgroundColor: Color(0xFFDDF4E8),
-              child: Icon(Icons.person, size: 50, color: Color(0xFF16A36A)),
+              backgroundColor: const Color(0xFFDDF4E8),
+              child: const Icon(
+                Icons.person,
+                size: 50,
+                color: Color(0xFF16A36A),
+              ),
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
 
-            Text(
-              'Your Name',
-              style: TextStyle(fontSize: 22, fontWeight: .bold),
-            ),
-            SizedBox(height: 4),
+            Obx(() {
+              if (authController.isProfileLoading.value) {
+                return const CircularProgressIndicator();
+              }
 
-            Text(
-              'user@example.com',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
+              final profile = authController.userProfile.value;
+
+              return Column(
+                children: [
+                  Text(
+                    profile?['fullName'] ?? 'Your Name',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    profile?['email'] ?? 'Email not available',
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
+                ],
+              );
+            }),
+
             OutlinedButton.icon(
-              onPressed: () {},
-              icon: Icon(Icons.edit_outlined),
-              label: Text('Edit Profile'),
+              onPressed: _handleEditProfile,
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Edit Profile'),
             ),
 
             const SizedBox(height: 12),
@@ -132,9 +221,8 @@ class ProfileScreen extends StatelessWidget {
               label: const Text('Create Firestore Profile'),
             ),
 
-           const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
-            // Health Goals
             _buildSectionTitle('Health Goals'),
 
             _buildSettingTile(
@@ -143,31 +231,34 @@ class ProfileScreen extends StatelessWidget {
               subtitle: '2,000 kcal per day',
               onTap: () {},
             ),
+
             _buildSettingTile(
               icon: Icons.restaurant_menu,
               title: 'Nutrition Preferences',
               subtitle: 'Manage your food preferences',
               onTap: () {},
             ),
-            SizedBox(height: 20),
 
-            //Notifications
+            const SizedBox(height: 20),
+
             _buildSectionTitle('Notifications'),
 
             SwitchListTile(
-              secondary: Icon(
+              secondary: const Icon(
                 Icons.notifications_outlined,
                 color: Color(0xFF16A36A),
               ),
-              title: Text('Daily Reminders'),
-              subtitle: Text('Get reminders to track your meals'),
+              title: const Text('Daily Reminders'),
+              subtitle: const Text(
+                'Get reminders to track your meals',
+              ),
               value: true,
-              activeTrackColor: Color(0xFF16A36A),
+              activeTrackColor: const Color(0xFF16A36A),
               onChanged: (value) {},
             ),
-            SizedBox(height: 20),
 
-            // App Settings
+            const SizedBox(height: 20),
+
             _buildSectionTitle('App Settings'),
 
             _buildSettingTile(
@@ -176,32 +267,38 @@ class ProfileScreen extends StatelessWidget {
               subtitle: 'English',
               onTap: () {},
             ),
+
             _buildSettingTile(
               icon: Icons.info_outline,
               title: 'About DailyCal AI',
               subtitle: 'App information',
               onTap: () {},
             ),
-            SizedBox(height: 24),
 
-            // Logout
+            const SizedBox(height: 24),
+
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () => _handleLogout(context),
-                icon: Icon(Icons.logout),
-                label: Text('Logout'),
+                icon: const Icon(Icons.logout),
+                label: const Text('Logout'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.red,
-                  side: BorderSide(color: Colors.red),
-                  padding: EdgeInsets.symmetric(vertical: 14),
+                  side: const BorderSide(color: Colors.red),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
             ),
-            SizedBox(height: 20),
+
+            const SizedBox(height: 20),
+
             Text(
               'DailyCal AI • Version 1.0.0',
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+              style: TextStyle(
+                color: Colors.grey.shade500,
+                fontSize: 12,
+              ),
             ),
           ],
         ),
@@ -213,8 +310,14 @@ class ProfileScreen extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
-        padding: EdgeInsets.only(bottom: 8),
-        child: Text(title, style: TextStyle(fontSize: 17, fontWeight: .bold)),
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
@@ -226,11 +329,14 @@ class ProfileScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      contentPadding: EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(icon, color: Color(0xFF16A36A)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      leading: Icon(
+        icon,
+        color: const Color(0xFF16A36A),
+      ),
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: Icon(Icons.chevron_right),
+      trailing: const Icon(Icons.chevron_right),
       onTap: onTap,
     );
   }

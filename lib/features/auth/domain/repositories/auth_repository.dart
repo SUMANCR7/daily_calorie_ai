@@ -6,11 +6,12 @@ abstract class AuthRepository {
     required String fullName,
     required String email,
     required String password,
-});
+  });
+
   Future<AuthUser> login({
     required String email,
     required String password,
-});
+  });
 
   Future<void> logout();
 
@@ -22,6 +23,15 @@ abstract class AuthRepository {
     required String uid,
     required String fullName,
     required String email,
+  });
+
+  Future<Map<String, dynamic>?> getUserProfile({
+    required String uid,
+  });
+
+  Future<void> updateUserProfile({
+    required String uid,
+    required String fullName,
   });
 
   AuthUser ? get currentUser;
