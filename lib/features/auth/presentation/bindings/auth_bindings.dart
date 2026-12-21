@@ -7,6 +7,7 @@ import 'package:daily_calorie_ai/features/auth/domain/usecases/register_user.dar
 import 'package:daily_calorie_ai/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:get/get.dart';
 import '../../data/firestore_user_data_source.dart';
+import '../../domain/usecases/create_user_profile.dart';
 import '../../domain/usecases/reset_password.dart';
 
 class AuthBinding extends Bindings {
@@ -30,8 +31,8 @@ class AuthBinding extends Bindings {
     Get.lazyPut(() => RegisterUser(Get.find<AuthRepository>()));
     Get.lazyPut(() => LoginUser(Get.find<AuthRepository>()));
     Get.lazyPut(() => LogoutUser(Get.find<AuthRepository>()));
-    Get.lazyPut(
-          () => ResetPassword(Get.find<AuthRepository>()),
+    Get.lazyPut(() => ResetPassword(Get.find<AuthRepository>()));
+    Get.lazyPut(() => CreateUserProfile(Get.find<AuthRepository>()),
     );
     // Container
     Get.lazyPut(
@@ -41,6 +42,7 @@ class AuthBinding extends Bindings {
         logoutUser: Get.find<LogoutUser>(),
         repository: Get.find<AuthRepository>(),
         resetPasswordUseCase: Get.find<ResetPassword>(),
+        createUserProfile: Get.find<CreateUserProfile>(),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/usecases/create_user_profile.dart';
 import '../../domain/usecases/register_user.dart';
 import '../../domain/usecases/login_user.dart';
 import '../../domain/usecases/logout_user.dart';
@@ -13,6 +14,7 @@ class AuthController extends GetxController {
   final LogoutUser logoutUser;
   final AuthRepository repository;
   final ResetPassword resetPasswordUseCase;
+  final CreateUserProfile createUserProfile;
 
   AuthController({
     required this.registerUser,
@@ -20,6 +22,7 @@ class AuthController extends GetxController {
     required this.logoutUser,
     required this.repository,
     required this.resetPasswordUseCase,
+    required this.createUserProfile,
   });
 
   final RxBool isLoading = false.obs;
@@ -67,6 +70,31 @@ class AuthController extends GetxController {
     } catch (error) {
       errorMessage.value = error.toString();
       print('Login Error: $error');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+  Future<void> recoverUserProfile({
+    required String fullName,
+  }) async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final user = repository.currentUser;
+
+      if (user == null) {
+        throw Exception('No logged-in user found.');
+      }
+
+      await createUserProfile(
+        uid: user.uid,
+        fullName: fullName,
+        email: user.email,
+      );
+    } catch (error) {
+      errorMessage.value = error.toString();
+      print('Profile Recovery Error: $error');
     } finally {
       isLoading.value = false;
     }

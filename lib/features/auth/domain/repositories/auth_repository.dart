@@ -18,6 +18,12 @@ abstract class AuthRepository {
     required String email,
   });
 
+  Future<void> createProfileForExistingUser({
+    required String uid,
+    required String fullName,
+    required String email,
+  });
+
   AuthUser ? get currentUser;
 
   Stream<AuthUser ?> get authStateChanges;

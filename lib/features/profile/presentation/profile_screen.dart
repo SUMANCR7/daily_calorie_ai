@@ -33,6 +33,62 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  // handleProfileRecovery
+
+  Future<void> _handleProfileRecovery() async {
+    String fullName = '';
+
+    final result = await Get.dialog<String>(
+      AlertDialog(
+        title: const Text('Create User Profile'),
+        content: TextField(
+          onChanged: (value) {
+            fullName = value;
+          },
+          decoration: const InputDecoration(
+            labelText: 'Full Name',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Get.back(result: fullName.trim());
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (result == null || result.isEmpty) return;
+
+    final controller = Get.find<AuthController>();
+
+    await controller.recoverUserProfile(
+      fullName: result,
+    );
+
+    if (controller.errorMessage.value.isEmpty) {
+      Get.snackbar(
+        'Success',
+        'User profile saved to Firestore!',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } else {
+      Get.snackbar(
+        'Error',
+        controller.errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,6 +123,15 @@ class ProfileScreen extends StatelessWidget {
               icon: Icon(Icons.edit_outlined),
               label: Text('Edit Profile'),
             ),
+
+            const SizedBox(height: 12),
+
+            OutlinedButton.icon(
+              onPressed: _handleProfileRecovery,
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: const Text('Create Firestore Profile'),
+            ),
+
            const SizedBox(height: 24),
 
             // Health Goals

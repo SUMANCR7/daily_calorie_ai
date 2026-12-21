@@ -85,6 +85,19 @@ try {
   }
 
   @override
+  Future<void> createProfileForExistingUser({
+    required String uid,
+    required String fullName,
+    required String email,
+  }) async {
+    await firestoreDataSource.createProfileForExistingUser(
+      uid: uid,
+      fullName: fullName,
+      email: email,
+    );
+  }
+
+  @override
   AuthUser? get currentUser {
     final user = dataSource.currentUser;
 
