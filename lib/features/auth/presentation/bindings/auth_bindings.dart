@@ -7,10 +7,13 @@ import 'package:daily_calorie_ai/features/auth/domain/usecases/register_user.dar
 import 'package:daily_calorie_ai/features/auth/domain/usecases/update_user_profile.dart';
 import 'package:daily_calorie_ai/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:get/get.dart';
+//import '../../../profile/data/datasources/cloudinary_data_source.dart';
+import '../../../profile/data/datasources/cloudinary_data_source.dart';
 import '../../data/firestore_user_data_source.dart';
 import '../../domain/usecases/create_user_profile.dart';
 import '../../domain/usecases/get_user_profile.dart';
 import '../../domain/usecases/reset_password.dart';
+import '../../domain/usecases/update_profile_photo.dart';
 
 class AuthBinding extends Bindings {
   @override
@@ -18,9 +21,16 @@ class AuthBinding extends Bindings {
     //Data Source
     Get.lazyPut<FirebaseAuthDataSource>(() => FirebaseAuthDataSource());
 
+    // Firestore
     Get.lazyPut<FirestoreUserDataSource>(
           () => FirestoreUserDataSource(),
     );
+
+    // Cloudinary
+    Get.lazyPut<CloudinaryDataSource>(
+          () => CloudinaryDataSource(),
+    );
+
 
     // Repository
     Get.lazyPut<AuthRepository>(
@@ -36,8 +46,10 @@ class AuthBinding extends Bindings {
     Get.lazyPut(() => ResetPassword(Get.find<AuthRepository>()));
     Get.lazyPut(() => CreateUserProfile(Get.find<AuthRepository>()));
     Get.lazyPut(() => GetUserProfile(Get.find<AuthRepository>()));
-    Get.lazyPut(() => UpdateUserProfile(Get.find<AuthRepository>()),
-    );
+    Get.lazyPut(() => UpdateUserProfile(Get.find<AuthRepository>()));
+    Get.lazyPut<UpdateProfilePhoto>(() => UpdateProfilePhoto(Get.find<AuthRepository>()),);
+
+
     // Container
     Get.lazyPut(
       () => AuthController(
@@ -49,6 +61,8 @@ class AuthBinding extends Bindings {
         createUserProfile: Get.find<CreateUserProfile>(),
         getUserProfileUseCase: Get.find<GetUserProfile>(),
         updateUserProfileUseCase: Get.find<UpdateUserProfile>(),
+      updateProfilePhotoUseCase: Get.find<UpdateProfilePhoto>(),
+        cloudinaryDataSource: Get.find<CloudinaryDataSource>(),
       ),
     );
   }

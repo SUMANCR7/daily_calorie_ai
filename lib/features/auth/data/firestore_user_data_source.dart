@@ -51,6 +51,20 @@ Future<void> updateUserProfile({
       'fullName' : fullName,
     });
 }
+
+// Update profile photo
+Future<void> updateProfilePhoto({
+    required String uid,
+  required String photoUral,
+})async{
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .update({
+      'photoUrl' : photoUral,
+    });
+}
+
 }
 
 

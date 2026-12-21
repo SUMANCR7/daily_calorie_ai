@@ -1,5 +1,10 @@
+import 'dart:io';
+
+import 'package:daily_calorie_ai/features/auth/domain/usecases/update_profile_photo.dart';
 import 'package:daily_calorie_ai/features/auth/domain/usecases/update_user_profile.dart';
+import 'package:daily_calorie_ai/features/profile/data/datasources/cloudinary_data_source.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -19,6 +24,9 @@ class AuthController extends GetxController {
   final CreateUserProfile createUserProfile;
   final GetUserProfile getUserProfileUseCase;
   final UpdateUserProfile updateUserProfileUseCase;
+  final UpdateProfilePhoto updateProfilePhotoUseCase;
+final CloudinaryDataSource cloudinaryDataSource;
+final ImagePicker _imagePicker = ImagePicker();
 
   final Rxn<Map<String, dynamic>> userProfile =
   Rxn<Map<String, dynamic>>();
@@ -34,6 +42,10 @@ class AuthController extends GetxController {
     required this.createUserProfile,
     required this.getUserProfileUseCase,
     required this.updateUserProfileUseCase,
+    required this.updateProfilePhotoUseCase,
+    required this.cloudinaryDataSource,
+
+
   });
 
   final RxBool isLoading = false.obs;
@@ -194,6 +206,50 @@ Future<void> updateProfile({
       isLoading.value = false;
     }}
 }
+
+  Future<void> pickAndUploadProfilePhoto() async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final user = repository.currentUser;
+
+      if (user == null) {
+        throw Exception('No logged-in user found.');
+      }
+
+      // Step 1: Pick image from gallery
+      final XFile? pickedImage = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
+
+      if (pickedImage == null) return;
+
+      // Step 2: Upload image to Cloudinary
+      final photoUrl = await cloudinaryDataSource.uploadProfilePhoto(
+        imageFile: File(pickedImage.path),
+      );
+
+      // Step 3: Save image URL in Firestore
+      await updateProfilePhotoUseCase(
+        uid: user.uid,
+        photoUrl: photoUrl,
+      );
+
+      // Step 4: Reload user profile
+      await loadUserProfile();
+
+    } catch (error) {
+      errorMessage.value = error.toString();
+      print('Profile Photo Upload Error: $error');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
 }
 
 

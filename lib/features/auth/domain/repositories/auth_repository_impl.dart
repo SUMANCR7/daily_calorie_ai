@@ -132,6 +132,16 @@ try {
         fullName: fullName,);
   }
 
+  @override
+  Future<void> updateProfilePhoto({
+    required String uid,
+    required String photoUrl,
+}){
+    return firestoreDataSource.updateProfilePhoto(
+        uid: uid,
+        photoUral: photoUrl,);
+  }
+
   }
 
 

@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../auth/presentation/controllers/auth_controller.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -30,19 +30,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: const Text('Logout'),
         content: const Text('Are you sure you want to logout?'),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           TextButton(
             onPressed: () async {
               Get.back();
               await authController.logout();
             },
-            child: const Text(
-              'Logout',
-              style: TextStyle(color: Colors.red),
-            ),
+            child: const Text('Logout', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -65,10 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () {
               Get.back(result: fullName.trim());
@@ -81,9 +72,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (result == null || result.isEmpty) return;
 
-    await authController.recoverUserProfile(
-      fullName: result,
-    );
+    await authController.recoverUserProfile(fullName: result);
 
     if (authController.errorMessage.value.isEmpty) {
       await authController.loadUserProfile();
@@ -103,8 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _handleEditProfile() async {
-    final currentName =
-        authController.userProfile.value?['fullName'] ?? '';
+    final currentName = authController.userProfile.value?['fullName'] ?? '';
 
     String fullName = currentName;
 
@@ -122,10 +110,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () {
               Get.back(result: fullName.trim());
@@ -138,9 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (result == null || result.isEmpty) return;
 
-    await authController.updateProfile(
-      fullName: result,
-    );
+    await authController.updateProfile(fullName: result);
 
     if (authController.errorMessage.value.isEmpty) {
       Get.snackbar(
@@ -171,15 +154,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            CircleAvatar(
-              radius: 45,
-              backgroundColor: const Color(0xFFDDF4E8),
-              child: const Icon(
-                Icons.person,
-                size: 50,
-                color: Color(0xFF16A36A),
-              ),
-            ),
+            Obx(() {
+              final photoUrl = authController.userProfile.value?['photoUrl'];
+
+              return CircleAvatar(
+                radius: 60,
+                backgroundColor: const Color(0xFFDDF4E8),
+                backgroundImage: photoUrl != null && photoUrl.isNotEmpty
+                    ? NetworkImage(photoUrl)
+                    : null,
+                child: photoUrl == null || photoUrl.isEmpty
+                    ? const Icon(
+                        Icons.person,
+                        size: 50,
+                        color: Color(0xFF16A36A),
+                      )
+                    : null,
+              );
+            }),
             const SizedBox(height: 12),
 
             Obx(() {
@@ -207,13 +199,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
             }),
 
-            OutlinedButton.icon(
-              onPressed: _handleEditProfile,
-              icon: const Icon(Icons.edit_outlined),
-              label: const Text('Edit Profile'),
+            const SizedBox(height: 12),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _handleEditProfile,
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit Profile'),
+                ),
+
+                const SizedBox(width: 10),
+
+                OutlinedButton.icon(
+                  onPressed: authController.pickAndUploadProfilePhoto,
+                  icon: const Icon(Icons.camera_alt_outlined),
+                  label: const Text('Change Photo'),
+                ),
+              ],
             ),
 
-            const SizedBox(height: 12),
+            // OutlinedButton.icon(
+            //   onPressed: _handleEditProfile,
+            //   icon: const Icon(Icons.edit_outlined),
+            //   label: const Text('Edit Profile'),
+            // ),
+            //
+            // const SizedBox(height: 8),
+            //
+            // OutlinedButton.icon(
+            //   onPressed: authController.pickAndUploadProfilePhoto,
+            //   icon: const Icon(Icons.camera_alt_outlined),
+            //   label: const Text('Change Profile Photo'),
+            // ),
+            const SizedBox(height: 8),
 
             OutlinedButton.icon(
               onPressed: _handleProfileRecovery,
@@ -249,9 +269,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Color(0xFF16A36A),
               ),
               title: const Text('Daily Reminders'),
-              subtitle: const Text(
-                'Get reminders to track your meals',
-              ),
+              subtitle: const Text('Get reminders to track your meals'),
               value: true,
               activeTrackColor: const Color(0xFF16A36A),
               onChanged: (value) {},
@@ -295,10 +313,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             Text(
               'DailyCal AI • Version 1.0.0',
-              style: TextStyle(
-                color: Colors.grey.shade500,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
             ),
           ],
         ),
@@ -313,10 +328,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(
           title,
-          style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -330,10 +342,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(
-        icon,
-        color: const Color(0xFF16A36A),
-      ),
+      leading: Icon(icon, color: const Color(0xFF16A36A)),
       title: Text(title),
       subtitle: Text(subtitle),
       trailing: const Icon(Icons.chevron_right),
