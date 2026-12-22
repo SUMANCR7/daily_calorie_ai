@@ -7,4 +7,9 @@ abstract class FoodDiaryRepository {
     required String uid,
     required FoodEntry foodEntry,
 });
+
+  Future<List<FoodEntry>> getFoodEntries({
+    required String uid,
+});
+
 }

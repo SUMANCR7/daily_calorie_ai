@@ -27,6 +27,21 @@ class FoodDiaryDataSource {
     });
   }
 
+  Future<List<Map<String, dynamic>>> getFoodEntries({
+    required String uid,
+  }) async {
+    final snapshot = await _foodCollection(uid)
+        .orderBy('loggedAt', descending: true)
+        .get();
+
+    return snapshot.docs.map((doc) {
+      return {
+        'id': doc.id,
+        ...doc.data(),
+      };
+    }).toList();
+  }
+
 }
 
 

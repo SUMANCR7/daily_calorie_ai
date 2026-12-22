@@ -30,4 +30,39 @@ class FoodDiaryRepositoryImpl implements FoodDiaryRepository {
       },
     );
   }
+
+  @override
+  Future<List<FoodEntry>> getFoodEntries({
+    required String uid,
+  }) async {
+    final foodList = await dataSource.getFoodEntries(uid: uid);
+
+    return foodList.map((food) {
+      return FoodEntry(
+        id: food['id'],
+        foodName: food['foodName'],
+        quantity: food['quantity'],
+        mealType: food['mealType'],
+        calories: (food['calories'] as num).toDouble(),
+        protein: (food['protein'] as num).toDouble(),
+        carbs: (food['carbs'] as num).toDouble(),
+        fat: (food['fat'] as num).toDouble(),
+        loggedAt: (food['loggedAt'] as Timestamp).toDate(),
+      );
+    }).toList();
+  }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+

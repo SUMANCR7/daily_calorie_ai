@@ -1,145 +1,195 @@
+
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import 'add_food_screen.dart';
+import 'controllers/food_diary_controller.dart';
+import '../domain/entities/food_entry.dart';
 
-class FoodDiaryScreen extends StatelessWidget {
+class FoodDiaryScreen extends StatefulWidget {
   const FoodDiaryScreen({super.key});
+
+  @override
+  State<FoodDiaryScreen> createState() => _FoodDiaryScreenState();
+}
+
+class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
+  late final FoodDiaryController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.find<FoodDiaryController>();
+    controller.loadFoodEntries();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Food Diary', style: TextStyle(fontWeight: .bold)),
+        title: const Text(
+          'Food Diary',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-
-          children: [
-            // Today's date
-            Text(
-              "Today's Meals",
-              style: TextStyle(fontSize: 24, fontWeight: .bold),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: Color(0xFF16A36A),
             ),
-            SizedBox(height: 6),
-            Text(
-              'Track everything you eat today.',
-              style: TextStyle(color: Colors.grey.shade600),
-            ),
-            SizedBox(height: 24),
+          );
+        }
 
-            // Daily calorie summary
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Color(0xFF16A36A),
-                borderRadius: BorderRadius.circular(18),
+        if (controller.errorMessage.value.isNotEmpty) {
+          return Center(
+            child: Text(controller.errorMessage.value),
+          );
+        }
+
+        final today = DateTime.now();
+
+        final todayEntries = controller.foodEntries.where((food) {
+          return food.loggedAt.year == today.year &&
+              food.loggedAt.month == today.month &&
+              food.loggedAt.day == today.day;
+        }).toList();
+
+        final totalCalories = todayEntries.fold<double>(
+          0,
+              (total, food) => total + food.calories,
+        );
+
+        final remainingCalories = 2000 - totalCalories;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Today's Meals",
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Total Calories Consumed',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    '1,250 kcal',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 30,
-                      fontWeight: .bold,
+              const SizedBox(height: 6),
+              Text(
+                'Track everything you eat today.',
+                style: TextStyle(color: Colors.grey.shade600),
+              ),
+              const SizedBox(height: 24),
+
+              // Daily calorie summary
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF16A36A),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Total Calories Consumed',
+                      style: TextStyle(color: Colors.white),
                     ),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    '750 kcal remaining',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Text(
+                      '${totalCalories.toStringAsFixed(0)} kcal',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      remainingCalories >= 0
+                          ? '${remainingCalories.toStringAsFixed(0)} kcal remaining'
+                          : '${remainingCalories.abs().toStringAsFixed(0)} kcal over target',
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(height: 28),
 
-            _buildMealSection('Breakfast', '350 kcal', [
-              _buildFoodItem(
-                'Boiled Eggs',
-                '2 pieces',
-                '140 kcal',
+              const SizedBox(height: 28),
+
+              _buildMealSection(
+                'Breakfast',
+                todayEntries.where((e) => e.mealType == 'Breakfast').toList(),
                 Icons.egg_alt,
               ),
 
-              _buildFoodItem(
-                'Whole Wheat Bread',
-                '2 slices',
-                '210 kcal',
-                Icons.bakery_dining,
-              ),
-            ]),
-            SizedBox(height: 24),
-            _buildMealSection('Lunch', '600 kcal', [
-              _buildFoodItem(
-                'White Rice',
-                '1 plate',
-                '300 kcal',
+              const SizedBox(height: 24),
+
+              _buildMealSection(
+                'Lunch',
+                todayEntries.where((e) => e.mealType == 'Lunch').toList(),
                 Icons.rice_bowl,
               ),
-              _buildFoodItem(
-                'Chicken Curry',
-                '1 serving',
-                '300 kcal',
-                Icons.lunch_dining,
+
+              const SizedBox(height: 24),
+
+              _buildMealSection(
+                'Dinner',
+                todayEntries.where((e) => e.mealType == 'Dinner').toList(),
+                Icons.dinner_dining,
               ),
-            ]),
-            SizedBox(height: 24),
 
-            _buildMealSection('Dinner', 'No meals yet', []),
-            SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-            _buildMealSection('Snacks', '300 kcal', [
-              _buildFoodItem('Apple', '1 medium', '95 kcal', Icons.apple),
-              _buildFoodItem(
-                'Almonds',
-                '30 grams',
-                '205 kcal',
-                Icons.energy_savings_leaf,
+              _buildMealSection(
+                'Snacks',
+                todayEntries.where((e) => e.mealType == 'Snacks').toList(),
+                Icons.apple,
               ),
-            ]),
-            SizedBox(height: 24),
 
-            // Add food button
-            SizedBox(
-              width: double.infinity,
-              height: 55,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
+              const SizedBox(height: 24),
+
+              // Add food button
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => const AddFoodScreen(),
-                      ));
-                },
-                icon: Icon(Icons.add),
-                label: Text('Add Food'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF16A36A),
-                  foregroundColor: Colors.white,
+                      ),
+                    );
+
+                    await controller.loadFoodEntries();
+                  },
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add Food'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF16A36A),
+                    foregroundColor: Colors.white,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      }),
     );
   }
-  // Create a meal section.
-Widget _buildMealSection(
-    String title,
-    String calories,
-    List<Widget> foods,
-    ){
+
+  Widget _buildMealSection(
+      String title,
+      List<FoodEntry> foods,
+      IconData icon,
+      ) {
+    final mealCalories = foods.fold<double>(
+      0,
+          (total, food) => total + food.calories,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -148,71 +198,63 @@ Widget _buildMealSection(
           children: [
             Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 19,
-                fontWeight: .bold,
+                fontWeight: FontWeight.bold,
               ),
             ),
             Text(
-              calories,
-              style: TextStyle(
+              foods.isEmpty
+                  ? 'No meals yet'
+                  : '${mealCalories.toStringAsFixed(0)} kcal',
+              style: const TextStyle(
                 color: Color(0xFF16A36A),
-                fontWeight: .bold,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
         ),
-        SizedBox(height: 12,),
-        ...foods,
+        const SizedBox(height: 12),
+
+        if (foods.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              'No food added yet.',
+              style: TextStyle(color: Colors.grey),
+            ),
+          ),
+
+        ...foods.map((food) {
+          return _buildFoodItem(food, icon);
+        }),
       ],
     );
-}
-// Create an individual food Item.
-Widget _buildFoodItem(
-    String name,
-    String quantity,
-    String calories,
-    IconData icon,
-    ){
+  }
+
+  Widget _buildFoodItem(FoodEntry food, IconData icon) {
     return Card(
       color: Colors.white,
       elevation: 0,
-      margin: EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: Color(0xFFE8F5EE),
+          backgroundColor: const Color(0xFFE8F5EE),
           child: Icon(
-            icon, color: Color(0xFF16A36A),
+            icon,
+            color: const Color(0xFF16A36A),
           ),
         ),
         title: Text(
-          name,
-          style: TextStyle(fontWeight: .w600),
+          food.foodName,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text(quantity),
+        subtitle: Text(food.quantity),
         trailing: Text(
-          calories,
-          style: TextStyle(fontWeight: .bold),
+          '${food.calories.toStringAsFixed(0)} kcal',
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
     );
+  }
 }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

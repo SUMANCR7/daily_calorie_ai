@@ -7,11 +7,13 @@ import 'package:daily_calorie_ai/features/auth/domain/usecases/register_user.dar
 import 'package:daily_calorie_ai/features/auth/domain/usecases/update_user_profile.dart';
 import 'package:daily_calorie_ai/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:get/get.dart';
+
 //import '../../../profile/data/datasources/cloudinary_data_source.dart';
 import '../../../food_diary/data/datasources/food_diary_data_source.dart';
 import '../../../food_diary/domain/repositories/food_diary_repository.dart';
 import '../../../food_diary/domain/repositories/food_diary_repository_impl.dart';
 import '../../../food_diary/domain/usecases/add_food.dart';
+import '../../../food_diary/domain/usecases/get_food_entries.dart';
 import '../../../food_diary/presentation/controllers/food_diary_controller.dart';
 import '../../../profile/data/datasources/cloudinary_data_source.dart';
 import '../../data/firestore_user_data_source.dart';
@@ -28,44 +30,39 @@ class AuthBinding extends Bindings {
     Get.lazyPut<FirebaseAuthDataSource>(() => FirebaseAuthDataSource());
 
     // Firestore
-    Get.lazyPut<FirestoreUserDataSource>(
-          () => FirestoreUserDataSource(),
-    );
+    Get.lazyPut<FirestoreUserDataSource>(() => FirestoreUserDataSource());
 
     // Cloudinary
-    Get.lazyPut<CloudinaryDataSource>(
-          () => CloudinaryDataSource(),
-    );
-
+    Get.lazyPut<CloudinaryDataSource>(() => CloudinaryDataSource());
 
     // Repository
     Get.lazyPut<AuthRepository>(
-          () => AuthRepositoryImpl(
+      () => AuthRepositoryImpl(
         Get.find<FirebaseAuthDataSource>(),
         Get.find<FirestoreUserDataSource>(),
       ),
     );
 
     // Food Diary Dependencies
-    Get.lazyPut<FoodDiaryDataSource>(
-          () => FoodDiaryDataSource(),
-    );
+    Get.lazyPut<FoodDiaryDataSource>(() => FoodDiaryDataSource());
 
     Get.lazyPut<FoodDiaryRepository>(
-          () => FoodDiaryRepositoryImpl(
-        dataSource: Get.find<FoodDiaryDataSource>(),
-      ),
+      () =>
+          FoodDiaryRepositoryImpl(dataSource: Get.find<FoodDiaryDataSource>()),
     );
 
     Get.lazyPut<AddFood>(
-          () => AddFood(
-        repository: Get.find<FoodDiaryRepository>(),
-      ),
+      () => AddFood(repository: Get.find<FoodDiaryRepository>()),
+    );
+
+    Get.lazyPut<GetFoodEntries>(
+      () => GetFoodEntries(repository: Get.find<FoodDiaryRepository>()),
     );
 
     Get.lazyPut<FoodDiaryController>(
-          () => FoodDiaryController(
+      () => FoodDiaryController(
         addFoodUseCase: Get.find<AddFood>(),
+        getFoodEntriesUseCase: Get.find<GetFoodEntries>(),
         authRepository: Get.find<AuthRepository>(),
       ),
     );
@@ -78,8 +75,11 @@ class AuthBinding extends Bindings {
     Get.lazyPut(() => CreateUserProfile(Get.find<AuthRepository>()));
     Get.lazyPut(() => GetUserProfile(Get.find<AuthRepository>()));
     Get.lazyPut(() => UpdateUserProfile(Get.find<AuthRepository>()));
-    Get.lazyPut<UpdateProfilePhoto>(() => UpdateProfilePhoto(Get.find<AuthRepository>()),);
-    Get.lazyPut<RemoveProfilePhoto>(() => RemoveProfilePhoto(Get.find<AuthRepository>()),
+    Get.lazyPut<UpdateProfilePhoto>(
+      () => UpdateProfilePhoto(Get.find<AuthRepository>()),
+    );
+    Get.lazyPut<RemoveProfilePhoto>(
+      () => RemoveProfilePhoto(Get.find<AuthRepository>()),
     );
 
     // Container
@@ -93,7 +93,7 @@ class AuthBinding extends Bindings {
         createUserProfile: Get.find<CreateUserProfile>(),
         getUserProfileUseCase: Get.find<GetUserProfile>(),
         updateUserProfileUseCase: Get.find<UpdateUserProfile>(),
-      updateProfilePhotoUseCase: Get.find<UpdateProfilePhoto>(),
+        updateProfilePhotoUseCase: Get.find<UpdateProfilePhoto>(),
         cloudinaryDataSource: Get.find<CloudinaryDataSource>(),
         removeProfilePhotoUseCase: Get.find<RemoveProfilePhoto>(),
       ),
