@@ -42,6 +42,14 @@ class FoodDiaryDataSource {
     }).toList();
   }
 
+  // Delete food
+Future<void> deleteFood({
+    required String uid,
+  required String foodId,
+})async{
+    await _foodCollection(uid).doc(foodId).delete();
+}
+
 }
 
 

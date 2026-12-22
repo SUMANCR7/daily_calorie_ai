@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../domain/entities/food_entry.dart';
 import '../../domain/usecases/add_food.dart';
+import '../../domain/usecases/delete_food.dart';
 import '../../domain/usecases/get_food_entries.dart';
 
 class FoodDiaryController extends GetxController {
@@ -11,6 +12,7 @@ class FoodDiaryController extends GetxController {
   final AddFood addFoodUseCase;
   final AuthRepository authRepository;
   final GetFoodEntries getFoodEntriesUseCase;
+  final DeleteFood deleteFoodUseCase;
 
   final isLoading = false.obs;
   final errorMessage = ''.obs;
@@ -20,6 +22,7 @@ class FoodDiaryController extends GetxController {
     required this.addFoodUseCase,
     required this.getFoodEntriesUseCase,
     required this.authRepository,
+    required this.deleteFoodUseCase,
   });
 
   Future<bool> saveFood({
@@ -86,6 +89,35 @@ class FoodDiaryController extends GetxController {
       foodEntries.assignAll(entries);
     } catch (error) {
       errorMessage.value = error.toString();
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<bool> deleteFoodEntry({
+    required String foodId,
+  }) async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final user = authRepository.currentUser;
+
+      if (user == null) {
+        throw Exception('Please login first.');
+      }
+
+      await deleteFoodUseCase(
+        uid: user.uid,
+        foodId: foodId,
+      );
+
+      await loadFoodEntries();
+
+      return true;
+    } catch (error) {
+      errorMessage.value = error.toString();
+      return false;
     } finally {
       isLoading.value = false;
     }

@@ -13,6 +13,7 @@ import '../../../food_diary/data/datasources/food_diary_data_source.dart';
 import '../../../food_diary/domain/repositories/food_diary_repository.dart';
 import '../../../food_diary/domain/repositories/food_diary_repository_impl.dart';
 import '../../../food_diary/domain/usecases/add_food.dart';
+import '../../../food_diary/domain/usecases/delete_food.dart';
 import '../../../food_diary/domain/usecases/get_food_entries.dart';
 import '../../../food_diary/presentation/controllers/food_diary_controller.dart';
 import '../../../profile/data/datasources/cloudinary_data_source.dart';
@@ -59,11 +60,23 @@ class AuthBinding extends Bindings {
       () => GetFoodEntries(repository: Get.find<FoodDiaryRepository>()),
     );
 
+    Get.lazyPut<DeleteFood>(
+          () => DeleteFood(
+        repository: Get.find<FoodDiaryRepository>(),
+      ),
+    );
+
+
+
+
+
+
     Get.lazyPut<FoodDiaryController>(
       () => FoodDiaryController(
         addFoodUseCase: Get.find<AddFood>(),
         getFoodEntriesUseCase: Get.find<GetFoodEntries>(),
         authRepository: Get.find<AuthRepository>(),
+        deleteFoodUseCase: Get.find<DeleteFood>(),
       ),
     );
 

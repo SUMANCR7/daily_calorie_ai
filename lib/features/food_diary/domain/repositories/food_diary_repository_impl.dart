@@ -52,6 +52,17 @@ class FoodDiaryRepositoryImpl implements FoodDiaryRepository {
     }).toList();
   }
 
+  // Delete food
+@override
+  Future<void> deleteFood({
+    required String uid,
+    required String foodId,
+})async{
+    await dataSource.deleteFood(
+        uid: uid,
+        foodId: foodId);
+}
+
 }
 
 

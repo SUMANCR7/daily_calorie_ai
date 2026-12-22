@@ -12,4 +12,9 @@ abstract class FoodDiaryRepository {
     required String uid,
 });
 
+  Future<void> deleteFood({
+    required String uid,
+    required String foodId,
+});
+
 }

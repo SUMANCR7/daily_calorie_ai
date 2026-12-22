@@ -232,6 +232,54 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
     );
   }
 
+  void _showDeleteConfirmation(FoodEntry food) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Food?'),
+          content: Text(
+            'Are you sure you want to delete ${food.foodName}?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+
+                final success = await controller.deleteFoodEntry(
+                  foodId: food.id!,
+                );
+
+                if (!mounted) return;
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      success
+                          ? 'Food deleted successfully!'
+                          : controller.errorMessage.value,
+                    ),
+                  ),
+                );
+              },
+              child: const Text(
+                'Delete',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+
   Widget _buildFoodItem(FoodEntry food, IconData icon) {
     return Card(
       color: Colors.white,
@@ -250,9 +298,25 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(food.quantity),
-        trailing: Text(
-          '${food.calories.toStringAsFixed(0)} kcal',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${food.calories.toStringAsFixed(0)} kcal',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            IconButton(
+              icon: const Icon(
+                Icons.delete_outline,
+                color: Colors.red,
+              ),
+              onPressed: () {
+                _showDeleteConfirmation(food);
+              },
+            ),
+          ],
         ),
       ),
     );
