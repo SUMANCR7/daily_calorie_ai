@@ -8,6 +8,11 @@ import 'package:daily_calorie_ai/features/auth/domain/usecases/update_user_profi
 import 'package:daily_calorie_ai/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:get/get.dart';
 //import '../../../profile/data/datasources/cloudinary_data_source.dart';
+import '../../../food_diary/data/datasources/food_diary_data_source.dart';
+import '../../../food_diary/domain/repositories/food_diary_repository.dart';
+import '../../../food_diary/domain/repositories/food_diary_repository_impl.dart';
+import '../../../food_diary/domain/usecases/add_food.dart';
+import '../../../food_diary/presentation/controllers/food_diary_controller.dart';
 import '../../../profile/data/datasources/cloudinary_data_source.dart';
 import '../../data/firestore_user_data_source.dart';
 import '../../domain/usecases/create_user_profile.dart';
@@ -40,6 +45,31 @@ class AuthBinding extends Bindings {
         Get.find<FirestoreUserDataSource>(),
       ),
     );
+
+    // Food Diary Dependencies
+    Get.lazyPut<FoodDiaryDataSource>(
+          () => FoodDiaryDataSource(),
+    );
+
+    Get.lazyPut<FoodDiaryRepository>(
+          () => FoodDiaryRepositoryImpl(
+        dataSource: Get.find<FoodDiaryDataSource>(),
+      ),
+    );
+
+    Get.lazyPut<AddFood>(
+          () => AddFood(
+        repository: Get.find<FoodDiaryRepository>(),
+      ),
+    );
+
+    Get.lazyPut<FoodDiaryController>(
+          () => FoodDiaryController(
+        addFoodUseCase: Get.find<AddFood>(),
+        authRepository: Get.find<AuthRepository>(),
+      ),
+    );
+
     // Use Cases
     Get.lazyPut(() => RegisterUser(Get.find<AuthRepository>()));
     Get.lazyPut(() => LoginUser(Get.find<AuthRepository>()));

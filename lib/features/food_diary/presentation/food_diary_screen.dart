@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'add_food_screen.dart';
+
 class FoodDiaryScreen extends StatelessWidget {
   const FoodDiaryScreen({super.key});
 
@@ -112,7 +114,13 @@ class FoodDiaryScreen extends StatelessWidget {
               width: double.infinity,
               height: 55,
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AddFoodScreen(),
+                      ));
+                },
                 icon: Icon(Icons.add),
                 label: Text('Add Food'),
                 style: ElevatedButton.styleFrom(

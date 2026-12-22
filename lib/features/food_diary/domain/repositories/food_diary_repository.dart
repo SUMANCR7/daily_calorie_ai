@@ -1,0 +1,10 @@
+
+
+import 'package:daily_calorie_ai/features/food_diary/domain/entities/food_entry.dart';
+
+abstract class FoodDiaryRepository {
+  Future<void> addFood({
+    required String uid,
+    required FoodEntry foodEntry,
+});
+}
