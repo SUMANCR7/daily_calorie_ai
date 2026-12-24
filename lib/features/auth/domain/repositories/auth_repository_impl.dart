@@ -149,7 +149,32 @@ try {
     return firestoreDataSource.removeProfilePhoto(uid: uid);
   }
 
+
+  @override
+  Future<void> saveCalorieGoal({
+    required String uid,
+    required int age,
+    required String gender,
+    required double heightCm,
+    required double weightKg,
+    required String activityLevel,
+    required String goal,
+    required int dailyCalorieTarget,
+  }) {
+    return firestoreDataSource.saveCalorieGoal(
+      uid: uid,
+      age: age,
+      gender: gender,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      activityLevel: activityLevel,
+      goal: goal,
+      dailyCalorieTarget: dailyCalorieTarget,
+    );
   }
+
+
+}
 
 
 

@@ -15,6 +15,7 @@ import '../../domain/usecases/login_user.dart';
 import '../../domain/usecases/logout_user.dart';
 import '../../domain/usecases/remove_profile_photo.dart';
 import '../../domain/usecases/reset_password.dart';
+import '../../domain/usecases/save_calorie_goal.dart';
 
 class AuthController extends GetxController {
   final RegisterUser registerUser;
@@ -29,6 +30,9 @@ class AuthController extends GetxController {
 final CloudinaryDataSource cloudinaryDataSource;
 final ImagePicker _imagePicker = ImagePicker();
   final RemoveProfilePhoto removeProfilePhotoUseCase;
+  final SaveCalorieGoal saveCalorieGoalUseCase;
+
+
 
 
   final Rxn<Map<String, dynamic>> userProfile =
@@ -48,6 +52,7 @@ final ImagePicker _imagePicker = ImagePicker();
     required this.updateProfilePhotoUseCase,
     required this.cloudinaryDataSource,
     required this.removeProfilePhotoUseCase,
+    required this.saveCalorieGoalUseCase,
 
   });
 
@@ -248,6 +253,51 @@ Future<void> updateProfile({
     } catch (error) {
       errorMessage.value = error.toString();
       print('Profile Photo Upload Error: $error');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // data save Firestore
+
+  Future<bool> savePersonalizedCalorieGoal({
+    required int age,
+    required String gender,
+    required double heightCm,
+    required double weightKg,
+    required String activityLevel,
+    required String goal,
+    required int dailyCalorieTarget,
+  }) async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final user = repository.currentUser;
+
+      if (user == null) {
+        throw Exception('No logged-in user found.');
+      }
+
+      await saveCalorieGoalUseCase(
+        uid: user.uid,
+        age: age,
+        gender: gender,
+        heightCm: heightCm,
+        weightKg: weightKg,
+        activityLevel: activityLevel,
+        goal: goal,
+        dailyCalorieTarget: dailyCalorieTarget,
+      );
+
+      await loadUserProfile();
+
+      print('Calorie Goal Saved Successfully');
+      return true;
+    } catch (error) {
+      errorMessage.value = error.toString();
+      print('Save Calorie Goal Error: $error');
+      return false;
     } finally {
       isLoading.value = false;
     }

@@ -23,6 +23,7 @@ import '../../domain/usecases/create_user_profile.dart';
 import '../../domain/usecases/get_user_profile.dart';
 import '../../domain/usecases/remove_profile_photo.dart';
 import '../../domain/usecases/reset_password.dart';
+import '../../domain/usecases/save_calorie_goal.dart';
 import '../../domain/usecases/update_profile_photo.dart';
 
 class AuthBinding extends Bindings {
@@ -102,6 +103,10 @@ class AuthBinding extends Bindings {
     Get.lazyPut<RemoveProfilePhoto>(
       () => RemoveProfilePhoto(Get.find<AuthRepository>()),
     );
+    Get.lazyPut<SaveCalorieGoal>(
+          () => SaveCalorieGoal(Get.find<AuthRepository>()),
+    );
+
 
     // Container
     Get.lazyPut(
@@ -117,6 +122,7 @@ class AuthBinding extends Bindings {
         updateProfilePhotoUseCase: Get.find<UpdateProfilePhoto>(),
         cloudinaryDataSource: Get.find<CloudinaryDataSource>(),
         removeProfilePhotoUseCase: Get.find<RemoveProfilePhoto>(),
+        saveCalorieGoalUseCase: Get.find<SaveCalorieGoal>(),
       ),
     );
   }

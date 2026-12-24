@@ -44,7 +44,16 @@ abstract class AuthRepository {
 });
 
 
-
+  Future<void> saveCalorieGoal({
+    required String uid,
+    required int age,
+    required String gender,
+    required double heightCm,
+    required double weightKg,
+    required String activityLevel,
+    required String goal,
+    required int dailyCalorieTarget,
+  });
 
 
   AuthUser ? get currentUser;

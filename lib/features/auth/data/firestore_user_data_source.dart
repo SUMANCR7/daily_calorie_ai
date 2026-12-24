@@ -77,6 +77,34 @@ Future<void> removeProfilePhoto({
     });
 }
 
+
+  // Save personalized calorie goal
+  Future<void> saveCalorieGoal({
+    required String uid,
+    required int age,
+    required String gender,
+    required double heightCm,
+    required double weightKg,
+    required String activityLevel,
+    required String goal,
+    required int dailyCalorieTarget,
+  }) async {
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .set({
+      'age': age,
+      'gender': gender,
+      'heightCm': heightCm,
+      'weightKg': weightKg,
+      'activityLevel': activityLevel,
+      'goal': goal,
+      'dailyCalorieTarget': dailyCalorieTarget,
+      'calorieGoalUpdatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+
 }
 
 

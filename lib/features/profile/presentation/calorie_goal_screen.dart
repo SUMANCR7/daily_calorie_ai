@@ -1,5 +1,8 @@
 
+import 'package:daily_calorie_ai/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/src/extension_instance.dart';
 
 class CalorieGoalScreen extends StatefulWidget {
   const CalorieGoalScreen({super.key});
@@ -11,6 +14,8 @@ class CalorieGoalScreen extends StatefulWidget {
 
 class _CalorieGoalScreenState extends State<CalorieGoalScreen> {
   final _formKey = GlobalKey<FormState>();
+
+  final AuthController authController = Get.find<AuthController>();
 
   final ageController = TextEditingController();
   final heightController = TextEditingController();
@@ -30,7 +35,7 @@ class _CalorieGoalScreenState extends State<CalorieGoalScreen> {
 
   // Add Calculator
 
-  void calculateCalorieGoal() {
+  Future<void> calculateCalorieGoal()async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -82,6 +87,29 @@ class _CalorieGoalScreenState extends State<CalorieGoalScreen> {
     }
 
     final target = calorieTarget.round();
+
+    final isSaved = await authController.savePersonalizedCalorieGoal(
+      age: age,
+      gender: selectedGender,
+      heightCm: height,
+      weightKg: weight,
+      activityLevel: selectedActivity,
+      goal: selectedGoal,
+      dailyCalorieTarget: target,
+    );
+
+    if (!mounted) return;
+
+    if (!isSaved) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            authController.errorMessage.value,
+          ),
+        ),
+      );
+      return;
+    }
 
     showDialog(
       context: context,
