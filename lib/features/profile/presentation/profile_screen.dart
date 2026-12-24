@@ -1,3 +1,4 @@
+import 'package:daily_calorie_ai/features/profile/presentation/calorie_goal_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -302,7 +303,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.local_fire_department,
               title: 'Daily Calorie Goal',
               subtitle: '2,000 kcal per day',
-              onTap: () {},
+              onTap: () {
+                Get.to(() => CalorieGoalScreen());
+              },
             ),
 
             _buildSettingTile(
