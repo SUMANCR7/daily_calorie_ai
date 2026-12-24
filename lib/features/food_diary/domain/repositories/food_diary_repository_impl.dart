@@ -63,6 +63,29 @@ class FoodDiaryRepositoryImpl implements FoodDiaryRepository {
         foodId: foodId);
 }
 
+// Update food
+
+  @override
+  Future<void> updateFood({
+    required String uid,
+    required FoodEntry foodEntry,
+  }) async {
+    await dataSource.updateFood(
+      uid: uid,
+      foodId: foodEntry.id!,
+      foodData: {
+        'foodName': foodEntry.foodName,
+        'quantity': foodEntry.quantity,
+        'mealType': foodEntry.mealType,
+        'calories': foodEntry.calories,
+        'protein': foodEntry.protein,
+        'carbs': foodEntry.carbs,
+        'fat': foodEntry.fat,
+        'loggedAt': Timestamp.fromDate(foodEntry.loggedAt),
+      },
+    );
+  }
+
 }
 
 

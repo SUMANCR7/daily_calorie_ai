@@ -17,4 +17,24 @@ abstract class FoodDiaryRepository {
     required String foodId,
 });
 
+  Future<void> updateFood({
+    required String uid,
+    required FoodEntry foodEntry,
+});
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

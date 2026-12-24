@@ -309,6 +309,24 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
             ),
             IconButton(
               icon: const Icon(
+                Icons.edit_outlined,
+                color: Color(0xFF16A36A),
+              ),
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AddFoodScreen(
+                      foodEntry: food,
+                    ),
+                  ),
+                );
+
+                await controller.loadFoodEntries();
+              },
+            ),
+            IconButton(
+              icon: const Icon(
                 Icons.delete_outline,
                 color: Colors.red,
               ),

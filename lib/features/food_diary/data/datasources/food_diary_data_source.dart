@@ -50,6 +50,15 @@ Future<void> deleteFood({
     await _foodCollection(uid).doc(foodId).delete();
 }
 
+// Update Food
+Future<void> updateFood({
+    required String uid,
+  required String foodId,
+  required Map<String, dynamic> foodData,
+})async{
+    await _foodCollection(uid).doc(foodId).update(foodData);
+}
+
 }
 
 

@@ -1,4 +1,5 @@
 
+import 'package:daily_calorie_ai/features/food_diary/domain/usecases/update_food.dart';
 import 'package:get/get.dart';
 
 import '../../../auth/domain/repositories/auth_repository.dart';
@@ -13,6 +14,9 @@ class FoodDiaryController extends GetxController {
   final AuthRepository authRepository;
   final GetFoodEntries getFoodEntriesUseCase;
   final DeleteFood deleteFoodUseCase;
+  final UpdateFood updateFoodUseCase;
+
+
 
   final isLoading = false.obs;
   final errorMessage = ''.obs;
@@ -23,6 +27,7 @@ class FoodDiaryController extends GetxController {
     required this.getFoodEntriesUseCase,
     required this.authRepository,
     required this.deleteFoodUseCase,
+    required this.updateFoodUseCase,
   });
 
   Future<bool> saveFood({
@@ -122,4 +127,49 @@ class FoodDiaryController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  Future<bool> updateFoodEntry({
+    required FoodEntry foodEntry,
+})async{
+    try{
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final user = authRepository.currentUser;
+
+      if(user == null){
+        throw Exception('Please login first');
+      }
+      await updateFoodUseCase(
+        uid: user.uid,
+        foodEntry: foodEntry,
+      );
+      await loadFoodEntries();
+
+      return true;
+    }catch(error){
+      errorMessage.value = error.toString();
+      return false;
+    }finally{
+      isLoading.value = false;
+    }
+  }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
