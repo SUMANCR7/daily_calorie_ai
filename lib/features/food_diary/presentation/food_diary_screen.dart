@@ -15,6 +15,7 @@ class FoodDiaryScreen extends StatefulWidget {
 
 class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
   late final FoodDiaryController controller;
+  DateTime selectedDate = DateTime.now();
 
   @override
   void initState() {
@@ -47,15 +48,15 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
           );
         }
 
-        final today = DateTime.now();
 
-        final todayEntries = controller.foodEntries.where((food) {
-          return food.loggedAt.year == today.year &&
-              food.loggedAt.month == today.month &&
-              food.loggedAt.day == today.day;
+
+        final selectedEntries = controller.foodEntries.where((food) {
+          return food.loggedAt.year == selectedDate.year &&
+              food.loggedAt.month == selectedDate.month &&
+              food.loggedAt.day == selectedDate.day;
         }).toList();
 
-        final totalCalories = todayEntries.fold<double>(
+        final totalCalories = selectedEntries.fold<double>(
           0,
               (total, food) => total + food.calories,
         );
@@ -67,12 +68,11 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "Today's Meals",
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+               Text( selectedDate.year == DateTime.now().year &&
+                   selectedDate.month == DateTime.now().month &&
+                   selectedDate.day == DateTime.now().day
+                   ? "Today's Meals"
+                   : "Meals History",
               ),
               const SizedBox(height: 6),
               Text(
@@ -80,6 +80,39 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                 style: TextStyle(color: Colors.grey.shade600),
               ),
               const SizedBox(height: 24),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Date: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final pickedDate = await showDatePicker(
+                        context: context,
+                        initialDate: selectedDate,
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime.now(),
+                      );
+
+                      if (pickedDate != null) {
+                        setState(() {
+                          selectedDate = pickedDate;
+                        });
+                      }
+                    },
+                    icon: const Icon(Icons.calendar_month),
+                    label: const Text('Choose Date'),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 20),
 
               // Daily calorie summary
               Container(
@@ -120,7 +153,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
 
               _buildMealSection(
                 'Breakfast',
-                todayEntries.where((e) => e.mealType == 'Breakfast').toList(),
+                selectedEntries.where((e) => e.mealType == 'Breakfast').toList(),
                 Icons.egg_alt,
               ),
 
@@ -128,7 +161,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
 
               _buildMealSection(
                 'Lunch',
-                todayEntries.where((e) => e.mealType == 'Lunch').toList(),
+                selectedEntries.where((e) => e.mealType == 'Lunch').toList(),
                 Icons.rice_bowl,
               ),
 
@@ -136,7 +169,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
 
               _buildMealSection(
                 'Dinner',
-                todayEntries.where((e) => e.mealType == 'Dinner').toList(),
+                selectedEntries.where((e) => e.mealType == 'Dinner').toList(),
                 Icons.dinner_dining,
               ),
 
@@ -144,7 +177,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
 
               _buildMealSection(
                 'Snacks',
-                todayEntries.where((e) => e.mealType == 'Snacks').toList(),
+                selectedEntries.where((e) => e.mealType == 'Snacks').toList(),
                 Icons.apple,
               ),
 
