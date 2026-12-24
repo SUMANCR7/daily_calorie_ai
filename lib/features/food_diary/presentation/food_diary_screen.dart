@@ -1,4 +1,5 @@
 
+import 'package:daily_calorie_ai/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,6 +15,8 @@ class FoodDiaryScreen extends StatefulWidget {
 }
 
 class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
+  late final AuthController authController;
+
   late final FoodDiaryController controller;
   DateTime selectedDate = DateTime.now();
 
@@ -22,6 +25,7 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
     super.initState();
     controller = Get.find<FoodDiaryController>();
     controller.loadFoodEntries();
+    authController = Get.find<AuthController>();
   }
 
   @override
@@ -61,7 +65,12 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
               (total, food) => total + food.calories,
         );
 
-        final remainingCalories = 2000 - totalCalories;
+        final dailyTarget =
+            (authController.userProfile.value?['dailyCalorieTarget'] as num?)
+                ?.toDouble() ??
+                2000.0;
+
+        final remainingCalories = dailyTarget - totalCalories;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -129,6 +138,18 @@ class _FoodDiaryScreenState extends State<FoodDiaryScreen> {
                       'Total Calories Consumed',
                       style: TextStyle(color: Colors.white),
                     ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      'Daily Goal: ${dailyTarget.toStringAsFixed(0)} kcal',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
                     const SizedBox(height: 10),
                     Text(
                       '${totalCalories.toStringAsFixed(0)} kcal',
