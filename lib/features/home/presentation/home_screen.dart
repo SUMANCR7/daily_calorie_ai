@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
+
 import 'package:get/get.dart';
 
 import '../../auth/presentation/controllers/auth_controller.dart';
@@ -45,9 +44,28 @@ class _HomeScreenState extends State<HomeScreen> {
               food.loggedAt.day == today.day;
         }).toList();
 
+        // Total Calories
         final totalCalories = todaysEntries.fold<double>(
           0,
           (total, food) => total + food.calories,
+        );
+
+        // Total Protein
+        final totalProtein = todaysEntries.fold<double>(
+          0,
+          (total, food) => total + food.protein,
+        );
+
+        // Total Carb
+        final totalCarbs = todaysEntries.fold<double>(
+          0,
+          (total, food) => total + food.carbs,
+        );
+
+        // Total fat
+        final totalFat = todaysEntries.fold<double>(
+          0,
+          (total, food) => total + food.fat,
         );
 
         final dailyTarget =
@@ -123,11 +141,23 @@ class _HomeScreenState extends State<HomeScreen> {
 
               Row(
                 children: [
-                  _buildMacroCard('Protein', '65g', Colors.blue),
+                  _buildMacroCard(
+                    'Protein',
+                    '${totalProtein.toStringAsFixed(0)}g',
+                    Colors.blue,
+                  ),
                   SizedBox(width: 10),
-                  _buildMacroCard('Carbs', '120g', Colors.orange),
+                  _buildMacroCard(
+                    'Carbs',
+                    '${totalCarbs.toStringAsFixed(0)}g',
+                    Colors.orange,
+                  ),
                   SizedBox(width: 10),
-                  _buildMacroCard('Fat', '40g', Colors.purple),
+                  _buildMacroCard(
+                    'Fat',
+                    '${totalFat.toStringAsFixed(0)}g',
+                    Colors.purple,
+                  ),
                 ],
               ),
               SizedBox(height: 28),
