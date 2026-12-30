@@ -1,8 +1,10 @@
+import 'package:daily_calorie_ai/features/food_analysis/presentation/screens/food_image_picker_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 
 import '../../auth/presentation/controllers/auth_controller.dart';
+import '../../food_analysis/presentation/controllers/gemini_test_controller.dart';
 import '../../food_diary/presentation/controllers/food_diary_controller.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -15,6 +17,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final AuthController authController;
   late final FoodDiaryController foodController;
+  late final GeminiTestController geminiTestController;
 
   @override
   void initState() {
@@ -24,6 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
     foodController = Get.find<FoodDiaryController>();
 
     foodController.loadFoodEntries();
+    geminiTestController = Get.find<GeminiTestController>();
   }
 
   @override
@@ -167,7 +171,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton.icon(
-                  onPressed: () {},
+                  onPressed: () {
+                    Get.to(
+                        () => FoodImagePickerScreen(),
+                    );
+                  },
                   icon: Icon(Icons.camera_alt),
                   label: Text('Scan Your Food with AI'),
                   style: ElevatedButton.styleFrom(
@@ -179,6 +187,67 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
+
+              SizedBox(height: 20),
+
+              Obx(() {
+                final isLoading = geminiTestController.isLoading.value;
+                final response = geminiTestController.response.value;
+                final error = geminiTestController.errorMessage.value;
+
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Gemini Connection Test',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: isLoading
+                              ? null
+                              : () => geminiTestController.testGemini(),
+                          child: isLoading
+                              ? const CircularProgressIndicator()
+                              : const Text('Test Gemini Connection'),
+                        ),
+                      ),
+
+                      if (response.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Gemini Response:',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(response),
+                      ],
+
+                      if (error.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'Error: $error',
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              }),
+
               SizedBox(height: 28),
 
               Text(
@@ -213,9 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     title: Text(food.foodName),
                     subtitle: Text(food.mealType),
-                    trailing: Text(
-                      '${food.calories.toStringAsFixed(0)} kcal',
-                    ),
+                    trailing: Text('${food.calories.toStringAsFixed(0)} kcal'),
                   );
                 }),
             ],

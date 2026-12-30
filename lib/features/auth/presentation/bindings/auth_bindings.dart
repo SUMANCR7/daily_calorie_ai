@@ -9,6 +9,11 @@ import 'package:daily_calorie_ai/features/auth/presentation/controllers/auth_con
 import 'package:get/get.dart';
 
 //import '../../../profile/data/datasources/cloudinary_data_source.dart';
+import '../../../food_analysis/data/datasources/gemini_data_source.dart';
+import '../../../food_analysis/data/datasources/image_picker_data_source.dart';
+import '../../../food_analysis/presentation/controllers/food_analysis_controller.dart';
+import '../../../food_analysis/presentation/controllers/gemini_test_controller.dart';
+import '../../../food_analysis/presentation/controllers/image_picker_controller.dart';
 import '../../../food_diary/data/datasources/food_diary_data_source.dart';
 import '../../../food_diary/domain/repositories/food_diary_repository.dart';
 import '../../../food_diary/domain/repositories/food_diary_repository_impl.dart';
@@ -71,6 +76,33 @@ class AuthBinding extends Bindings {
     Get.lazyPut<UpdateFood>(
           () => UpdateFood(
         repository: Get.find<FoodDiaryRepository>(),
+      ),
+    );
+
+    Get.lazyPut<GeminiDataSource>(
+          () => GeminiDataSource(),
+    );
+
+    Get.lazyPut<GeminiTestController>(
+          () => GeminiTestController(
+        Get.find<GeminiDataSource>(),
+      ),
+    );
+
+    Get.lazyPut<ImagePickerDataSource>(
+          () => ImagePickerDataSource(),
+    );
+
+    Get.lazyPut<FoodImagePickerController>(
+          () => FoodImagePickerController(
+        Get.find<ImagePickerDataSource>(),
+      ),
+    );
+
+    Get.lazyPut<FoodAnalysisController>(
+          () => FoodAnalysisController(
+        Get.find<GeminiDataSource>(),
+        Get.find<FoodImagePickerController>(),
       ),
     );
 
