@@ -187,19 +187,37 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(height: 16),
 
-              ListTile(
-                leading: CircleAvatar(child: Icon(Icons.breakfast_dining)),
-                title: Text('Breakfast'),
-                subtitle: Text('Eggs and Bread'),
-                trailing: Text('350 kcal'),
-              ),
-
-              ListTile(
-                leading: CircleAvatar(child: Icon(Icons.lunch_dining)),
-                title: Text('Lunch'),
-                subtitle: Text('Rice and Chicken'),
-                trailing: Text('600 kcal'),
-              ),
+              if (foodController.foodEntries.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'No meals added yet.',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                )
+              else
+                ...foodController.foodEntries.take(5).map((food) {
+                  return ListTile(
+                    leading: CircleAvatar(
+                      child: Icon(
+                        food.mealType.toLowerCase() == 'breakfast'
+                            ? Icons.breakfast_dining
+                            : food.mealType.toLowerCase() == 'lunch'
+                            ? Icons.lunch_dining
+                            : food.mealType.toLowerCase() == 'dinner'
+                            ? Icons.dinner_dining
+                            : Icons.restaurant,
+                      ),
+                    ),
+                    title: Text(food.foodName),
+                    subtitle: Text(food.mealType),
+                    trailing: Text(
+                      '${food.calories.toStringAsFixed(0)} kcal',
+                    ),
+                  );
+                }),
             ],
           ),
         );
