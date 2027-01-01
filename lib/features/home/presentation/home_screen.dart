@@ -23,11 +23,19 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
 
+
+
     authController = Get.find<AuthController>();
     foodController = Get.find<FoodDiaryController>();
 
     foodController.loadFoodEntries();
     geminiTestController = Get.find<GeminiTestController>();
+  }
+
+  @override
+  void dispose() {
+
+    super.dispose();
   }
 
   @override

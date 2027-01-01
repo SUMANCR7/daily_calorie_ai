@@ -66,6 +66,8 @@ class FoodDiaryController extends GetxController {
         foodEntry: foodEntry,
       );
 
+      // Refresh food diary after saving
+      await loadFoodEntries();
       return true;
     } catch (error) {
       errorMessage.value = error.toString();

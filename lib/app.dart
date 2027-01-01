@@ -1,10 +1,9 @@
-import 'package:daily_calorie_ai/features/home/presentation/main_navigation_screen.dart';
-import 'package:daily_calorie_ai/main.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'features/auth/presentation/screens/auth_gate.dart';
-import 'features/home/presentation/home_screen.dart';
+
 
 class DailyCalApp extends StatelessWidget {
   const DailyCalApp({super.key});

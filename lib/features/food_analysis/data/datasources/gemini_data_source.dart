@@ -1,7 +1,10 @@
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_ai/firebase_ai.dart';
+
+import '../../domain/entities/food_analysis_model.dart';
 
 class GeminiDataSource {
   final GenerativeModel _model;
@@ -31,9 +34,8 @@ class GeminiDataSource {
   }
 
   // Analyze food image
-  Future<String> analyzeFoodImage(File image) async {
+  Future<FoodAnalysisModel> analyzeFoodImage(File image) async {
     final imageBytes = await image.readAsBytes();
-
 
     final prompt = '''
 You are a professional food nutrition estimation assistant
@@ -44,16 +46,35 @@ Analyze the food image carefully.
 TASK:
 1. Identify the visible food.
 2. Estimate the edible portion size.
-3. Estimate calories and macronutrients.
+3. Estimate calories and macronutrients based on the edible portion.
 
-CONSISTENCY RULES:
-- Use the visible portion as the basis for estimation.
-- Assume a standard serving when exact portion size is unclear.
+PORTION ESTIMATION RULES:
+- Estimate the amount of food actually visible in the image.
+- Do not assume that the entire dish or package is being consumed.
+- If the exact weight is unknown, use a realistic standard serving.
+- For whole chicken, estimate edible meat and skin separately from bones.
+- Never count bones as edible food.
+- Consider whether the skin is present and likely to be eaten.
+- For chicken, consider the cooking method, visible oil and skin.
+- Do not assume that a whole chicken's total weight is its edible weight.
+- Avoid exaggerating the portion size.
+
+NUTRITION RULES:
 - Use realistic average nutritional values.
-- Do not unnecessarily increase or decrease estimates.
+- Estimate protein mainly from edible meat and other visible protein sources.
+- Estimate fat based on visible skin, oil and cooking method.
+- Estimate carbohydrates only from visible or reasonably identifiable
+  carbohydrate-containing ingredients.
 - Do not invent ingredients that are not reasonably visible.
-- Consider visible oil, sauces and toppings.
-- Keep estimates consistent for the same food and portion.
+- Consider visible oil, sauces, coatings and toppings.
+- Do not unnecessarily increase or decrease estimates.
+
+CALORIE CONSISTENCY:
+- Calories should be reasonably consistent with macronutrients.
+- Use approximately 4 kcal per gram of protein.
+- Use approximately 4 kcal per gram of carbohydrates.
+- Use approximately 9 kcal per gram of fat.
+- Small differences due to rounding and food composition are acceptable.
 
 OUTPUT RULES:
 - Return ONLY valid JSON.
@@ -63,6 +84,8 @@ OUTPUT RULES:
 - Protein, carbs and fat must be in grams.
 - Round calories to whole numbers.
 - Round macronutrients to one decimal place.
+- Never return negative values.
+- Do not include explanations outside the JSON.
 
 Return this exact JSON structure:
 
@@ -88,6 +111,17 @@ Return this exact JSON structure:
       throw Exception('Gemini returned an empty response.');
     }
 
-    return result;
+    try {
+      final jsonString = result
+          .replaceAll('```json', '')
+          .replaceAll('```', '')
+          .trim();
+
+      final Map<String, dynamic> jsonData = jsonDecode(jsonString);
+
+      return FoodAnalysisModel.fromJson(jsonData);
+    } catch (e) {
+      throw Exception('Failed to parse Gemini food analysis: $e');
+    }
   }
 }

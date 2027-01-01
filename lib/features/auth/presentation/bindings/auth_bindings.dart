@@ -81,6 +81,7 @@ class AuthBinding extends Bindings {
 
     Get.lazyPut<GeminiDataSource>(
           () => GeminiDataSource(),
+      fenix: true,
     );
 
     Get.lazyPut<GeminiTestController>(
@@ -91,12 +92,14 @@ class AuthBinding extends Bindings {
 
     Get.lazyPut<ImagePickerDataSource>(
           () => ImagePickerDataSource(),
+      fenix: true,
     );
 
     Get.lazyPut<FoodImagePickerController>(
           () => FoodImagePickerController(
         Get.find<ImagePickerDataSource>(),
       ),
+      fenix: true,
     );
 
     Get.lazyPut<FoodAnalysisController>(
@@ -104,6 +107,7 @@ class AuthBinding extends Bindings {
         Get.find<GeminiDataSource>(),
         Get.find<FoodImagePickerController>(),
       ),
+      fenix: true,
     );
 
 
