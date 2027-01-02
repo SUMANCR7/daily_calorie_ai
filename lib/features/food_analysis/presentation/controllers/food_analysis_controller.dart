@@ -27,6 +27,7 @@ class FoodAnalysisController extends GetxController {
 
   // Editable fields.
   final foodNameController = TextEditingController();
+  final portionGramsController = TextEditingController();
   final caloriesController = TextEditingController();
   final proteinController = TextEditingController();
   final carbsController = TextEditingController();
@@ -49,9 +50,17 @@ class FoodAnalysisController extends GetxController {
           .analyzeFoodImage(image)
           .timeout(const Duration(seconds: 150));
 
+      if (!result.estimatedGrams.isFinite ||
+          result.estimatedGrams <= 0) {
+        throw Exception('Invalid estimated food weight.');
+      }
+
       analysisResult.value = result;
 
       foodNameController.text = result.foodName;
+      portionGramsController.text =
+          result.estimatedGrams.toStringAsFixed(0);
+
       caloriesController.text = result.calories.toString();
       proteinController.text = result.protein.toString();
       carbsController.text = result.carbs.toString();
@@ -63,24 +72,62 @@ class FoodAnalysisController extends GetxController {
     }
   }
 
+  // Recalculate nutrition using the original Gemini result.
+  void updatePortionSize(String value) {
+    final original = analysisResult.value;
+
+    if (original == null) return;
+
+    final selectedGrams = double.tryParse(value.trim());
+
+    if (selectedGrams == null ||
+        !selectedGrams.isFinite ||
+        selectedGrams <= 0) {
+      errorMessage.value = 'Enter a valid portion size in grams.';
+      return;
+    }
+
+    final ratio = selectedGrams / original.estimatedGrams;
+
+    final calories = original.calories * ratio;
+    final protein = original.protein * ratio;
+    final carbs = original.carbs * ratio;
+    final fat = original.fat * ratio;
+
+    caloriesController.text = calories.round().toString();
+    proteinController.text = protein.toStringAsFixed(1);
+    carbsController.text = carbs.toStringAsFixed(1);
+    fatController.text = fat.toStringAsFixed(1);
+
+    errorMessage.value = '';
+  }
+
   // Get the user's edited nutrition data.
   FoodAnalysisModel? get editedResult {
     final foodName = foodNameController.text.trim();
 
+    final estimatedGrams = double.tryParse(
+      portionGramsController.text.trim(),
+    );
+
     final calories = double.tryParse(
       caloriesController.text.trim(),
     );
+
     final protein = double.tryParse(
       proteinController.text.trim(),
     );
+
     final carbs = double.tryParse(
       carbsController.text.trim(),
     );
+
     final fat = double.tryParse(
       fatController.text.trim(),
     );
 
     if (foodName.isEmpty ||
+        estimatedGrams == null ||
         calories == null ||
         protein == null ||
         carbs == null ||
@@ -88,15 +135,23 @@ class FoodAnalysisController extends GetxController {
       return null;
     }
 
-    final values = [calories, protein, carbs, fat];
+    final values = [
+      estimatedGrams,
+      calories,
+      protein,
+      carbs,
+      fat,
+    ];
 
     if (values.any((value) =>
-    !value.isFinite || value < 0)) {
+    !value.isFinite || value <= 0 && values.indexOf(value) == 0 ||
+        value < 0)) {
       return null;
     }
 
     return FoodAnalysisModel(
       foodName: foodName,
+      estimatedGrams: estimatedGrams,
       calories: calories,
       protein: protein,
       carbs: carbs,
@@ -163,6 +218,7 @@ class FoodAnalysisController extends GetxController {
   @override
   void onClose() {
     foodNameController.dispose();
+    portionGramsController.dispose();
     caloriesController.dispose();
     proteinController.dispose();
     carbsController.dispose();

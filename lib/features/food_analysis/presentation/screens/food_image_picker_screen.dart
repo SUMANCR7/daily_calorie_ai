@@ -14,13 +14,10 @@ class FoodImagePickerScreen extends StatefulWidget {
 }
 
 class _FoodImagePickerScreenState extends State<FoodImagePickerScreen> {
-  final quantityController = TextEditingController();
-
   String? selectedMealType;
 
   @override
   void dispose() {
-    quantityController.dispose();
     super.dispose();
   }
 
@@ -199,6 +196,25 @@ class _FoodImagePickerScreenState extends State<FoodImagePickerScreen> {
 
                         const SizedBox(height: 16),
 
+                        // Editable portion size in grams.
+                        TextField(
+                          controller: analysisController.portionGramsController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: analysisController.updatePortionSize,
+                          decoration: InputDecoration(
+                            labelText: 'Portion Size',
+                            suffixText: 'g',
+                            helperText: 'Change the portion to update nutrition values.',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
                         _buildInputField(
                           controller: analysisController.caloriesController,
                           label: 'Calories',
@@ -242,20 +258,6 @@ class _FoodImagePickerScreenState extends State<FoodImagePickerScreen> {
                         ),
 
                         const SizedBox(height: 20),
-
-                        // Quantity field
-                        TextField(
-                          controller: quantityController,
-                          decoration: InputDecoration(
-                            labelText: 'Quantity',
-                            hintText: 'Example: 1 whole chicken or 250 g',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 16),
 
                         // Meal type dropdown
                         DropdownButtonFormField<String>(
@@ -310,16 +312,7 @@ class _FoodImagePickerScreenState extends State<FoodImagePickerScreen> {
                               onPressed: analysisController.isSaving.value
                                   ? null
                                   : () async {
-                                      if (quantityController.text
-                                          .trim()
-                                          .isEmpty) {
-                                        Get.snackbar(
-                                          'Missing Quantity',
-                                          'Please enter food quantity.',
-                                          snackPosition: SnackPosition.BOTTOM,
-                                        );
-                                        return;
-                                      }
+
 
                                       if (selectedMealType == null) {
                                         Get.snackbar(
@@ -332,13 +325,14 @@ class _FoodImagePickerScreenState extends State<FoodImagePickerScreen> {
 
                                       final success = await analysisController
                                           .saveEditedFood(
-                                            quantity: quantityController.text,
+                                        quantity:
+                                        '${analysisController.portionGramsController.text.trim()} g',
                                             mealType: selectedMealType!,
                                           );
-                                         // Stop if this screen is no longer active.
+                                      // Stop if this screen is no longer active.
                                       if (!mounted) return;
 
-                                      if(success){
+                                      if (success) {
                                         Get.back();
 
                                         // Show success message.

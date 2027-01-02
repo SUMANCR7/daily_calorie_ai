@@ -37,6 +37,7 @@ class GeminiDataSource {
   Future<FoodAnalysisModel> analyzeFoodImage(File image) async {
     final imageBytes = await image.readAsBytes();
 
+
     final prompt = '''
 You are a professional food nutrition estimation assistant
 for a calorie tracking application.
@@ -45,12 +46,13 @@ Analyze the food image carefully.
 
 TASK:
 1. Identify the visible food.
-2. Estimate the edible portion size.
+2. Estimate the edible portion size in grams.
 3. Estimate calories and macronutrients based on the edible portion.
 
 PORTION ESTIMATION RULES:
 - Estimate the amount of food actually visible in the image.
 - Do not assume that the entire dish or package is being consumed.
+- Estimate the edible portion weight in grams.
 - If the exact weight is unknown, use a realistic standard serving.
 - For whole chicken, estimate edible meat and skin separately from bones.
 - Never count bones as edible food.
@@ -58,6 +60,7 @@ PORTION ESTIMATION RULES:
 - For chicken, consider the cooking method, visible oil and skin.
 - Do not assume that a whole chicken's total weight is its edible weight.
 - Avoid exaggerating the portion size.
+- The estimatedGrams value must represent edible food weight only, excluding bones and other inedible parts.
 
 NUTRITION RULES:
 - Use realistic average nutritional values.
@@ -80,8 +83,10 @@ OUTPUT RULES:
 - Return ONLY valid JSON.
 - Do not use Markdown.
 - All nutrition values must be numbers.
+- estimatedGrams must be a number representing edible food weight in grams.
 - Calories must be in kcal.
 - Protein, carbs and fat must be in grams.
+- Round estimatedGrams to a whole number.
 - Round calories to whole numbers.
 - Round macronutrients to one decimal place.
 - Never return negative values.
@@ -91,12 +96,14 @@ Return this exact JSON structure:
 
 {
   "foodName": "Food name",
+  "estimatedGrams": 250,
   "calories": 250,
   "protein": 10.0,
   "carbs": 30.0,
   "fat": 8.0
 }
 ''';
+
 
     final content = [
       Content.text(prompt),
